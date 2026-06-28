@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtuelno okruženje
+.venv/
+venv/
+env/
+
+# tajne (ne idu u repo)
+.env
+*.key
+
+# veliki/izvedeni podaci - sirovi SerbMR se preuzima skriptom (vidi README)
+data/raw/*.csv
+data/processed/
+results/models/*.joblib
+results/llm/*.json
+
+# Zadrži strukturu foldera
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!results/models/.gitkeep
+!results/llm/.gitkeep
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

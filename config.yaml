@@ -1,0 +1,48 @@
+# ============================================================================
+# Centralna konfiguracija projekta
+# Detekcija negativnih recenzija - ORI, FTN Novi Sad 2025/2026
+# Sve skripte čitaju ovaj fajl (src/config.py). Menjaj ovde, ne u kodu.
+# ============================================================================
+
+seed: 42                      # globalni random seed (reproduktibilnost)
+
+paths:
+  raw_3c: "data/raw/SerbMR-3C.csv"
+  raw_2c: "data/raw/SerbMR-2C.csv"
+  processed_dir: "data/processed"
+  secondary_sample: "data/secondary/product_reviews_sample.csv"
+  secondary_real: "data/secondary/product_reviews.csv"   # student ubacuje realan skup
+  results_dir: "results"
+  models_dir: "results/models"
+  figures_dir: "results/figures"
+  tables_dir: "results/tables"
+  llm_dir: "results/llm"
+
+data:
+  text_col: "Text"
+  label_col: "class-att"
+  # Binarizacija: NEGATIVE -> 1 (negativna), POSITIVE/NEUTRAL -> 0 (ne-negativna)
+  negative_value: "NEGATIVE"
+  test_size: 0.20             # 80/20 stratifikovani split
+  cv_folds: 5                 # 5-fold stratified CV
+
+preprocessing:
+  transliterate: true         # cyrtranslit ćirilica -> latinica
+  lowercase: true
+  strip_punctuation: true
+  remove_stopwords: true
+  stem: false                 # A/B se radi u baseline skripti (override-uje se)
+
+# Operativni prag za negativnu klasu (use case: visok recall negativne klase)
+threshold:
+  negative_proba: 0.5         # default; Faza 3 bira optimalan po PR krivoj
+
+llm:
+  provider: "mock"            # "groq" | "anthropic" | "mock" (offline test)
+  groq_model: "llama-3.3-70b-versatile"   # zamenjuje deprekovani 3.1-70b na Groq-u
+  anthropic_model: "claude-haiku-4-5-20251001"
+  max_reviews: 120            # koliko test primera slati LLM-u (kontrola troška/limita)
+  request_pause_s: 3.5        # sporiji tempo da se ostane ispod Groq free-tier TPM limita
+  max_retries: 6
+  truncate_chars: 700         # kraće recenzije -> manje tokena/min (dovoljno za sentiment)
+  prompts: ["basic", "defined", "oneshot"]
