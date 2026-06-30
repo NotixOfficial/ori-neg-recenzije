@@ -1,0 +1,42 @@
+{
+  "model_name": "svm_char",
+  "input_column": "text_light",
+  "best_params": {
+    "clf__C": 0.3,
+    "clf__class_weight": "balanced",
+    "features__min_df": 3,
+    "features__ngram_range": [
+      2,
+      6
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.7762,
+    "f1_neg": 0.6544,
+    "recall_neg": 0.6369,
+    "precision_neg": 0.673,
+    "f1_macro": 0.7445,
+    "roc_auc": 0.8293,
+    "avg_precision": 0.7072
+  },
+  "bootstrap_ci_f1_macro": {
+    "mean": 0.7437219333270365,
+    "ci_low": 0.7024183202296823,
+    "ci_high": 0.7846261537828748
+  },
+  "threshold": {
+    "threshold": -0.20774815687486142,
+    "metrics_at_threshold": {
+      "accuracy": 0.6733,
+      "f1_neg": 0.6421,
+      "recall_neg": 0.881,
+      "precision_neg": 0.5051,
+      "f1_macro": 0.6708,
+      "roc_auc": 0.8293,
+      "avg_precision": 0.7072
+    }
+  },
+  "n_train": 2018,
+  "n_test": 505,
+  "note": "Model prima SIROV tekst (pretprocesiranje je ugrađeno)."
+}
