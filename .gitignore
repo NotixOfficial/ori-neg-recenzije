@@ -16,7 +16,7 @@ env/
 
 # veliki/izvedeni podaci - sirovi SerbMR se preuzima skriptom (vidi README)
 data/raw/*.csv
-data/processed/
+data/processed/*
 results/models/*.joblib
 results/llm/*.json
 
