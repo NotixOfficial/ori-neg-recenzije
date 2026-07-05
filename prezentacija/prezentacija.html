@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Detekcija negativnih recenzija proizvoda na srpskim e-commerce platformama - prezentacija</title>
+<meta name="author" content="Dragan Gavrić">
+<meta name="description" content="Prezentacija projekta - Osnovi računarske inteligencije">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body { font-family: Arial, sans-serif; color: #222222; }
+
+  .slide {
+    position: relative;
+    width: 1280px; height: 720px;
+    page-break-after: always;
+    background: #ffffff;
+    padding: 42px 56px 60px 56px;
+    overflow: hidden;
+  }
+
+  h2 {
+    font-size: 30px; font-weight: bold; color: #1f4e79;
+    border-bottom: 2px solid #1f4e79; padding-bottom: 8px; margin-bottom: 20px;
+  }
+
+  p, li { font-size: 20px; line-height: 1.45; }
+  ul { padding-left: 26px; margin: 6px 0; }
+  li { margin-bottom: 11px; }
+  ul ul { margin-top: 7px; margin-bottom: 0; }
+  li li { font-size: 18px; margin-bottom: 5px; }
+  b, strong { color: #1f4e79; }
+  .neg { color: #c0392b; font-weight: bold; }
+  .muted { color: #666666; font-size: 16px; line-height: 1.4; }
+  .mono { font-family: "Courier New", monospace; font-size: 17px; background: #f2f2f2; padding: 1px 5px; }
+
+  .box {
+    background: #f4f4f4; border: 1px solid #d5d5d5; border-radius: 6px;
+    padding: 14px 18px; margin: 15px 0; font-size: 19px; line-height: 1.45;
+  }
+  .box b, .box strong { color: #1a1a1a; }   /* u kutijama bold nije plav */
+  .box.blue { background: #dce6f1; border-color: #b7cce4; }
+
+  .cols { display: flex; gap: 34px; }
+  .col { flex: 1; min-width: 0; }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #bbbbbb; padding: 8px 12px; font-size: 18px; text-align: center; }
+  th { background: #1f4e79; color: #ffffff; font-weight: bold; }
+  td:first-child, th:first-child { text-align: left; }
+  tr:nth-child(even) td { background: #f7f7f7; }
+  tr.hl td { background: #dce6f1; font-weight: bold; }
+
+  figure { text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #cccccc; }
+  figcaption { font-size: 15px; color: #666666; margin-top: 6px; }
+  .figrow { display: flex; gap: 18px; align-items: flex-start; }
+  .figrow figure { flex: 1; min-width: 0; }
+  .figrow img { max-height: 300px; }
+
+  .footer {
+    position: absolute; left: 56px; right: 56px; bottom: 22px;
+    display: flex; justify-content: space-between;
+    font-size: 14px; color: #888888;
+    padding-top: 8px;
+  }
+
+  /* pipeline - prost vertikalni spisak koraka */
+  .flow { margin-top: 4px; }
+  .flow .s { font-size: 19px; margin-bottom: 12px; }
+  .flow .s b { color: #1f4e79; }
+  .flow .s span { color: #555555; font-size: 17px; }
+  .flow .a { color: #999999; font-size: 16px; margin: 0 0 12px 8px; }
+
+  /* naslovna */
+  .title-slide { text-align: center; padding-top: 130px; }
+  .title-slide .uni { font-size: 18px; color: #666666; line-height: 1.55; }
+  .title-slide h1 {
+    font-size: 37px; color: #1f4e79; font-weight: bold;
+    margin: 40px auto 20px; line-height: 1.28; letter-spacing: -0.01em;
+  }
+  .title-slide .sub { font-size: 21px; color: #444444; line-height: 1.4; }
+  .title-slide .who { font-size: 21px; color: #333333; margin-top: 58px; }
+  .title-slide .who b { font-size: 22px; }
+
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- 1 NASLOVNA -->
+<div class="slide title-slide">
+  <div class="uni">
+    Univerzitet u Novom Sadu · Fakultet tehničkih nauka<br>
+    Osnovi računarske inteligencije, 2025/2026
+  </div>
+  <h1>Detekcija negativnih recenzija proizvoda<br>na srpskim e-commerce platformama</h1>
+  <div class="sub">Klasični ML (Naivni Bajes, logistička regresija, SVM)<br>uz poređenje sa zero-shot LLM-om</div>
+  <div class="who"><b>Dragan Gavrić</b> &nbsp;·&nbsp; SV 84/2024</div>
+  <div class="footer"><span>Odbrana projekta</span><span>1 / 14</span></div>
+</div>
+
+<!-- 2 PROBLEM -->
+<div class="slide">
+  <h2>1. Problem i cilj</h2>
+  <ul>
+    <li>E-commerce u Srbiji raste; <b>negativna recenzija je rani indikator problema</b> (proizvod, isporuka, podrška).</li>
+    <li>Mali prodavci nemaju alat koji prati negativne recenzije <b>na srpskom</b>; komercijalni alati srpski ne podržavaju ili gube tačnost.</li>
+    <li>Zašto je srpski težak: bogata <b>morfologija</b>, mešanje <b>latinice i ćirilice</b>, negacija („nije loše" znači pozitivno).</li>
+  </ul>
+  <div class="box">
+    <b>Cilj:</b> binarni klasifikator <span class="neg">negativna</span> / ne-negativna recenzija, sa <b>visokim recall-om negativne klase</b>.
+    Use case je alert za prodavca: lažan alarm je jeftiniji od propuštene žalbe.
+  </div>
+  <p style="margin-top:14px"><b>Dva istraživačka pitanja:</b></p>
+  <ul>
+    <li><b>Domain transfer:</b> koliko model treniran na <i>filmskim</i> recenzijama radi na recenzijama <i>proizvoda</i>?</li>
+    <li><b>Klasični ML vs LLM:</b> može li model treniran na ~2000 primera da parira zero-shot LLM-u (Llama 3.3 70B)?</li>
+  </ul>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>2 / 14</span></div>
+</div>
+
+<!-- 3 PODACI -->
+<div class="slide">
+  <h2>2. Podaci: SerbMR-3C</h2>
+  <div class="cols">
+    <div class="col">
+      <ul>
+        <li><b>SerbMR-3C</b> (Batanović i sar., 2016): <b>2523</b> recenzije filmova na srpskom, balansirane (841 po klasi: positive / neutral / negative).</li>
+        <li><b>Binarizacija</b> za use case: negative &rarr; <span class="neg">1</span> (33%), positive + neutral &rarr; 0 (67%).</li>
+        <li><b>Split 80/20 stratifikovano</b>: train 2018 / test 505; split je <b>keširan</b> i identičan kroz sve faze.</li>
+        <li>Sekundarni skup: recenzije proizvoda za domain transfer (ilustrativni uzorak, n=55).</li>
+      </ul>
+      <div class="box">Zbog nebalansa (33% negativnih) izveštavamo <b>macro F1</b> i <b>recall negativne klase</b>, a ne accuracy.</div>
+    </div>
+    <div class="col" style="flex:0.85">
+      <table>
+        <tr><th>klasa</th><th>broj</th><th>udeo</th></tr>
+        <tr><td><span class="neg">negativna (1)</span></td><td>841</td><td>33.3%</td></tr>
+        <tr><td>ne-negativna (0)</td><td>1682</td><td>66.7%</td></tr>
+        <tr class="hl"><td>ukupno</td><td>2523</td><td>100%</td></tr>
+      </table>
+      <table>
+        <tr><th>particija</th><th>n</th></tr>
+        <tr><td>train (5-fold CV)</td><td>2018</td></tr>
+        <tr><td>hold-out test</td><td>505</td></tr>
+      </table>
+      <p class="muted" style="margin-top:10px">V. Batanović i sar., „Reliable Baselines for Sentiment Analysis in Resource-Limited Languages: The Serbian Movie Review Dataset", LREC 2016.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>3 / 14</span></div>
+</div>
+
+<!-- 4 PIPELINE -->
+<div class="slide">
+  <h2>3. Pipeline rešenja</h2>
+  <div class="flow">
+    <div class="s"><b>1. Sirov tekst recenzije</b> - <span>latinica ili ćirilica</span></div>
+    <div class="a">&darr;</div>
+    <div class="s"><b>2. Pretprocesiranje</b> - <span>cyrtranslit &rarr; lowercase &rarr; interpunkcija &rarr; stop reči (negacije zadržane) &rarr; opciono stemmer</span></div>
+    <div class="a">&darr;</div>
+    <div class="s"><b>3. Vektorizacija</b> - <span>reč n-grami (BoW / TF-IDF) &nbsp;|&nbsp; char n-grami (char_wb, 2-6)</span></div>
+    <div class="a">&darr;</div>
+    <div class="s"><b>4. Klasifikatori</b> - <span>multinomijalni Naivni Bajes, logistička regresija (L2), linearni SVM</span></div>
+    <div class="a">&darr;</div>
+    <div class="s"><b>5. GridSearchCV (5-fold CV na treningu)</b> - <span>alpha, C, min_df, ngram opseg, class_weight; izbor po CV skoru</span></div>
+    <div class="a">&darr;</div>
+    <div class="s"><b>6. Evaluacija na hold-out skupu (jednom)</b> - <span>+ domain transfer + poređenje sa LLM-om</span></div>
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>4 / 14</span></div>
+</div>
+
+<!-- 5 PRETPROCESIRANJE -->
+<div class="slide">
+  <h2>4. Pretprocesiranje prilagođeno srpskom</h2>
+  <ul>
+    <li><b>cyrtranslit</b> - ćirilica u latinicu (isti model pokriva oba pisma).</li>
+    <li><b>Sentiment-svesna lista stop reči</b> (~200): negacije („ne", „nije", „nikako") i reč „radi" su <b>namerno zadržane</b>; „nije loše" hvataju bigrami i char n-grami, a ne brisanje reči.</li>
+    <li><b>Sopstveni rule-based stemmer</b> (Snowball ne podržava srpski), testiran kao A/B opcija.</li>
+  </ul>
+  <div class="box">
+    <b>Primer:</b> „Производ је стигао оштећен, никако га не препоручујем!"<br>
+    &rarr; <span class="mono">proizvod stigao oštećen nikako ne preporučujem</span><br>
+    &rarr; stem: <span class="mono">proizvod stig ošteć nika ne preporučuj</span>
+  </div>
+  <div class="box">
+    <b>Nalaz A/B eksperimenta:</b> stemovanje pomaže reč-modelima (stem=on iznad stem=off u uparenim
+    konfiguracijama), ali vrh ipak drže <b>char n-grami bez stemovanja</b> - oni morfologiju hvataju
+    implicitno i robusnije od jednostavnog stemmera.
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>5 / 14</span></div>
+</div>
+
+<!-- 6 METODOLOGIJA -->
+<div class="slide">
+  <h2>5. Metodološka disciplina (bez curenja podataka)</h2>
+  <ul>
+    <li><b>Keširan split</b> - isti hold-out test (n=505) kroz sve faze; test se ne koristi za odluke.</li>
+    <li><b>Hiperparametri samo 5-fold CV na treningu</b> (GridSearchCV); najbolji model se bira <b>po CV skoru</b>, ne po test skoru.</li>
+    <li><b>Operativni prag</b> (za visok recall) biran na <b>out-of-fold CV predikcijama treninga</b>, pa tek primenjen na test.</li>
+    <li>Pretprocesiranje je stateless - nema curenja informacija iz testa u trening.</li>
+    <li><b>Statistika:</b> paired t-test (klasičan vs klasičan), bootstrap CI, McNemar + Cohen kappa (klasičan vs LLM).</li>
+  </ul>
+  <div class="box">
+    Sve je <b>reproduktibilno:</b> <span class="mono">bash scripts/run_all.sh</span> regeneriše sve tabele, figure i model;
+    brojevi u README-u, notebook-u i ovoj prezentaciji dolaze iz fajlova u <span class="mono">results/</span>.
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>6 / 14</span></div>
+</div>
+
+<!-- 7 REZULTATI -->
+<div class="slide">
+  <h2>6. Rezultati na hold-out skupu (n=505)</h2>
+  <table>
+    <tr><th>model</th><th>CV f1_macro</th><th>test macro F1</th><th>F1 (neg)</th><th>recall (neg)</th><th>ROC AUC</th></tr>
+    <tr class="hl"><td>SVM, char 2-6 n-grami (izabran po CV)</td><td>0.739</td><td>0.745</td><td>0.654</td><td>0.637</td><td>0.829</td></tr>
+    <tr><td>LogReg, char 2-6 n-grami</td><td>0.738</td><td>0.748</td><td>0.659</td><td>0.637</td><td>0.829</td></tr>
+    <tr><td>SVM, reč unigrami</td><td>0.721</td><td>0.748</td><td>0.663</td><td>0.661</td><td>0.828</td></tr>
+    <tr><td>LogReg, reč unigrami</td><td>0.721</td><td>0.746</td><td>0.654</td><td>0.631</td><td>0.830</td></tr>
+    <tr><td>Naivni Bajes, reč (BoW)</td><td>0.681</td><td>0.681</td><td>0.557</td><td>0.512</td><td>0.783</td></tr>
+    <tr><td>TextBlob (naivno) / random</td><td>-</td><td>0.40-0.52 (CV, trening)</td><td>-</td><td>-</td><td>-</td></tr>
+  </table>
+  <ul style="margin-top:12px">
+    <li>Cilj iz predloga <b>0.75</b>: postignuto <b>0.745</b>, 95% bootstrap CI <b>[0.702, 0.785]</b> (cilj unutar intervala).</li>
+    <li>Razlike vodećih modela nisu značajne (paired t-test svm_char vs logreg_char: p = 0.78).</li>
+    <li>Sa alert pragom (biran na CV): <b>recall negativne klase = <span class="neg">0.881</span></b> uz preciznost ~0.51 - svestan trade-off.</li>
+  </ul>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>7 / 14</span></div>
+</div>
+
+<!-- 8 FIGURE -->
+<div class="slide">
+  <h2>6. Evaluacija najboljeg modela (SVM, char n-grami)</h2>
+  <div class="figrow">
+    <figure><img src="../results/figures/confusion_best.png" alt="matrica konfuzije"><figcaption>Matrica konfuzije (hold-out, n=505)</figcaption></figure>
+    <figure><img src="../results/figures/roc_best.png" alt="ROC kriva"><figcaption>ROC kriva (AUC = 0.829)</figcaption></figure>
+    <figure><img src="../results/figures/pr_best.png" alt="PR kriva"><figcaption>PR kriva (AP = 0.707)</figcaption></figure>
+  </div>
+  <div class="box" style="margin-top:16px; font-size:18px">
+    Model prima <b>sirov tekst</b> (pretprocesiranje ugrađeno u pipeline) i sačuvan je u
+    <span class="mono">results/models/best_model.joblib</span>; notebook reprodukuje iste brojeve učitavanjem modela.
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>8 / 14</span></div>
+</div>
+
+<!-- 9 INTERPRETACIJA -->
+<div class="slide">
+  <h2>7. Interpretacija: šta model gleda i šta je teško</h2>
+  <div class="cols">
+    <div class="col" style="flex:1.1">
+      <figure><img src="../results/figures/top_words.png" alt="najjaci koeficijenti" style="max-height:400px"><figcaption>Najjači koeficijenti reč-modela (svm_word, stemovan ulaz): stem „odlič" pokriva odličan / odlična / odlično. Char koeficijenti su nečitljivi n-grami, zato se interpretira reč-model.</figcaption></figure>
+    </div>
+    <div class="col">
+      <ul>
+        <li><b>Char n-grami &gt; reč n-grami</b> (po CV): implicitno hvataju morfologiju srpskog - flektivni oblici nisu posebne retke kolone; stemovi u reč-modelu rade isto uopštavanje eksplicitno.</li>
+        <li><b>Neutralna klasa je glavni izvor težine.</b> Kontrola na SerbMR-2C (pos vs neg, isti model) daje macro F1 <b>0.83</b> naspram <b>0.74</b> na binarizovanom 3C.</li>
+        <li>Analiza 30 najsigurnijih grešaka: <b>negacija</b> („nije loše"), poređenja i ironija i dalje zavaravaju model.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>9 / 14</span></div>
+</div>
+
+<!-- 10 DOMAIN TRANSFER -->
+<div class="slide">
+  <h2>8. Istraživačko pitanje 1: domain transfer</h2>
+  <p style="margin-bottom:6px">Najbolji model (treniran na filmovima) primenjen <b>bez retreninga</b> na recenzije proizvoda:</p>
+  <table style="max-width:780px">
+    <tr><th>domen</th><th>macro F1</th><th>F1 (neg)</th><th>recall (neg)</th></tr>
+    <tr><td>filmovi (SerbMR test, n=505)</td><td>0.745</td><td>0.654</td><td>0.637</td></tr>
+    <tr><td>proizvodi (sekundarni skup, n=55)</td><td>0.756</td><td>0.800</td><td>0.867</td></tr>
+  </table>
+  <div class="box">
+    <b>Pošteno ograničenje:</b> sekundarni skup je <b>sintetički / ilustrativni uzorak</b> (ručno pisan, n=55, jasno označen u repou).
+    „Bolji" rezultat na proizvodima je artefakt lako prepoznatljivih primera, <b>ne dokaz robusnosti</b>.
+  </div>
+  <p><b>Zaključak:</b> pipeline za domain transfer postoji i radi; validna procena pada tačnosti čeka realan skup recenzija proizvoda (budući rad).</p>
+  <p class="muted" style="margin-top:8px">Kvalitet oznaka sekundarnog skupa: test-retest na 20 primera daje agreement 0.90 i Cohen kappa 0.80 (scripts/07_relabel_stability.py).</p>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>10 / 14</span></div>
+</div>
+
+<!-- 11 LLM -->
+<div class="slide">
+  <h2>9. Istraživačko pitanje 2: klasični ML vs zero-shot LLM</h2>
+  <div class="cols">
+    <div class="col" style="flex:1.2">
+      <p>Llama 3.3 70B preko <b>Groq API-ja</b>, zero-shot, 3 prompt varijante, na <b>n=120</b> hold-out primera (identičan podskup za oba sistema):</p>
+      <table>
+        <tr><th>sistem</th><th>macro F1</th><th>recall (neg)</th><th>accuracy</th></tr>
+        <tr class="hl"><td>LLM (prompt „basic")</td><td>0.796</td><td>0.730</td><td>0.825</td></tr>
+        <tr><td>klasičan SVM char</td><td>0.699</td><td>0.595</td><td>0.742</td></tr>
+      </table>
+      <ul>
+        <li>LLM numerički bolji, ali razlika <b>nije statistički značajna</b>: McNemar <b>p = 0.11</b>.</li>
+        <li>Cohen kappa <b>0.38</b> - umerena saglasnost, sistemi greše na različitim primerima.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <figure><img src="../results/figures/prompt_comparison.png" alt="poredjenje promptova" style="max-height:250px"><figcaption>Poređenje prompt varijanti</figcaption></figure>
+      <div class="box" style="font-size:17px; margin-top:14px">
+        <b>Praktičan nalaz:</b> duži promptovi („defined", „oneshot") oboreni Groq free-tier token limitom
+        (&lt;30 validnih od 120); kompletan je samo „basic" (120/120). I sam limit je nalaz o ceni i propusnosti LLM API-ja.
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>11 / 14</span></div>
+</div>
+
+<!-- 12 PRAKTICNOST -->
+<div class="slide">
+  <h2>10. Praktičnost: cena, brzina, demo</h2>
+  <table>
+    <tr><th>sistem</th><th>inferencija</th><th>trošak</th><th>ograničenja</th></tr>
+    <tr><td>klasičan SVM (CPU, lokalno)</td><td>~1 ms / recenziji</td><td>$0</td><td>trening svih modela &lt; 5 min na CPU</td></tr>
+    <tr><td>LLM preko API-ja</td><td>~0.16 s / recenziji</td><td>~$0.4-0.8 / M tokena (Groq)</td><td>rate-limit, zavisnost od provajdera</td></tr>
+  </table>
+  <p class="muted" style="margin-top:8px">Latencija LLM-a je indikativna (merenja delom iskrivljena keširanjem i backoff-om zbog rate-limita; detalji u results/tables/cost_latency.md).</p>
+  <div class="box" style="margin-top:16px">
+    <b>Isporučeno uz kod:</b><br>
+    <b>Streamlit demo</b> (<span class="mono">streamlit run app/streamlit_app.py</span>) - recenzija &rarr; klasa + P(neg) + podesiv alert prag<br>
+    <b>Jupyter notebook</b> (<span class="mono">notebooks/projekat_pregled.ipynb</span>) - pregled projekta, reprodukuje metrike iz serijalizovanog modela<br>
+    <b>Reproduktibilan pipeline</b> (<span class="mono">scripts/run_all.sh</span>, 9 skripti) - <b>24 pytest testa</b> - dokumentovan <span class="mono">README.md</span>
+  </div>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>12 / 14</span></div>
+</div>
+
+<!-- 13 ZAKLJUCCI -->
+<div class="slide">
+  <h2>11. Zaključci i ograničenja</h2>
+  <ul>
+    <li>Klasičan ML na ~2000 srpskih primera: <b>macro F1 0.745</b> (CI [0.702, 0.785]); uz alert prag <b>recall negativnih 0.881</b>.</li>
+    <li><b>Char n-grami</b> su najjača reprezentacija za srpski (morfologija); <b>neutralna klasa</b> je glavni izvor težine zadatka (2C kontrola: 0.83).</li>
+    <li>Zero-shot LLM numerički bolji (0.796 vs 0.699 na n=120), ali <b>bez statističke značajnosti</b> (p=0.11); klasičan model je brži, besplatan i lokalan - <b>realan izbor za male prodavce</b>.</li>
+  </ul>
+  <div class="box">
+    <b>Ograničenja (otvoreno):</b> sekundarni skup je ilustrativan; LLM eksperiment kompletan samo za „basic" prompt (free-tier);
+    t-test na 5 foldova ima malu snagu; stemmer je namerno jednostavan.
+  </div>
+  <p><b>Budući rad:</b> realan skup recenzija proizvoda, kalibracija verovatnoća, ansambl klasičan + LLM (kappa 0.38 sugeriše komplementarnost), plaćeni tier za kompletan 3-prompt eksperiment.</p>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>13 / 14</span></div>
+</div>
+
+<!-- 14 HVALA -->
+<div class="slide title-slide" style="padding-top:210px">
+  <h1 style="margin-top:0">Hvala na pažnji</h1>
+  <p style="font-size:22px; margin:20px 0 14px">Pitanja?</p>
+  <p class="mono" style="font-size:19px; background:none">github.com/NotixOfficial/ori-detekcija-negativnih-recenzija</p>
+  <p class="muted" style="margin-top:26px">Podaci: SerbMR (Batanović i sar., 2016) · LLM: Llama 3.3 70B (Groq) · scikit-learn, NLTK, cyrtranslit, Streamlit<br>Puna lista referenci u README.md</p>
+  <div class="footer"><span>Dragan Gavrić · SV 84/2024</span><span>14 / 14</span></div>
+</div>
+
+</body>
+</html>
